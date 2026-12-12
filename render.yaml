@@ -1,0 +1,37 @@
+# Render Blueprint: Render Dashboard -> New -> Blueprint -> pick this repository.
+# You will be asked for the values marked sync: false (your database details).
+services:
+  - type: web
+    name: pur-en-lonyo
+    runtime: python
+    plan: free            # change to "starter" to stay awake and keep uploaded photos (see DEPLOY_RENDER.md)
+    buildCommand: pip install -r requirements.txt
+    startCommand: python init_db.py && python run_server.py
+    healthCheckPath: /login
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: HOST
+        value: 0.0.0.0
+      - key: SESSION_COOKIE_SECURE
+        value: "1"
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: DB_SSL
+        value: "1"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: pur_en_lonyo
+    # Uncomment on a paid plan so uploaded photos survive restarts and deploys:
+    # disk:
+    #   name: uploads
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # and add this env var:  UPLOAD_DIR=/var/data/uploads

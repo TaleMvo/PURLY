@@ -5,6 +5,8 @@ services:
     name: pur-en-lonyo
     runtime: python
     plan: free            # change to "starter" to stay awake and keep uploaded photos (see DEPLOY_RENDER.md)
+        plan: free
+    region: frankfurt
     buildCommand: pip install -r requirements.txt
     startCommand: python init_db.py && python run_server.py
     healthCheckPath: /login

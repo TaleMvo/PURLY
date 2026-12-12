@@ -1879,14 +1879,15 @@ def register_approved_member(application_id):
                 flash(problem, "error")
                 return redirect(back)
 
-            email = (application["email"] or "").strip()
-            cursor.execute("""
-                SELECT id, membership_number FROM members
-                WHERE normalized_phone = %s
-                   OR (%s <> '' AND email IS NOT NULL AND LOWER(TRIM(email)) = LOWER(%s))
-                LIMIT 1
-            """, (normalized_phone, email, email))
-            existing = cursor.fetchone()
+            # Same person already a member? Compare phones in their tidy 07XXXXXXXX
+            # form (so +256 772 123456 matches 0772123456) and emails ignoring case.
+            email = (application["email"] or "").strip().lower()
+            cursor.execute("SELECT id, membership_number, phone, email FROM members")
+            existing = next((
+                m for m in cursor.fetchall()
+                if normalize_ugandan_phone(m["phone"]) == normalized_phone
+                or (email and (m["email"] or "").strip().lower() == email)
+            ), None)
             if existing:
                 connection.rollback()
                 flash("Registration stopped: a member with the same phone or email already exists "

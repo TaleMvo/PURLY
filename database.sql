@@ -37,7 +37,6 @@ VALUES (
 
 -- ---------------------------------------------------------------------
 -- MEMBERS
--- normalized_phone is calculated automatically (e.g. +256 772-123456 -> 0772123456)
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS members (
     id                    INT AUTO_INCREMENT PRIMARY KEY,
@@ -47,15 +46,6 @@ CREATE TABLE IF NOT EXISTS members (
     date_of_birth         DATE         NULL,
     national_id           VARCHAR(50)  NULL,
     phone                 VARCHAR(30)  NULL,
-    normalized_phone      VARCHAR(30) AS (
-        CASE
-            WHEN REPLACE(REPLACE(REPLACE(REPLACE(phone,' ',''),'-',''),'(',''),')','') LIKE '+256%'
-                THEN CONCAT('0', SUBSTRING(REPLACE(REPLACE(REPLACE(REPLACE(phone,' ',''),'-',''),'(',''),')',''), 5))
-            WHEN REPLACE(REPLACE(REPLACE(REPLACE(phone,' ',''),'-',''),'(',''),')','') LIKE '256%'
-                THEN CONCAT('0', SUBSTRING(REPLACE(REPLACE(REPLACE(REPLACE(phone,' ',''),'-',''),'(',''),')',''), 4))
-            ELSE NULLIF(REPLACE(REPLACE(REPLACE(REPLACE(phone,' ',''),'-',''),'(',''),')',''), '')
-        END
-    ) STORED,
     email                 VARCHAR(150) NULL,
     address               VARCHAR(255) NULL,
     date_joined           DATE         NOT NULL,
@@ -69,8 +59,7 @@ CREATE TABLE IF NOT EXISTS members (
     estimated_production  DECIMAL(12,2) NULL,
     created_at            TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at            TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    INDEX idx_members_status (membership_status),
-    INDEX idx_members_phone (normalized_phone)
+    INDEX idx_members_status (membership_status)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
